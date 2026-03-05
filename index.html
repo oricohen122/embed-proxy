@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Social Media Embed Proxy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fff; padding: 8px; }
+    .fallback { padding: 20px; text-align: center; color: #666; }
+    .fallback a { color: #1976D2; font-size: 16px; }
+    .fb-post { width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="embed-container"></div>
+  <div id="fallback" class="fallback" style="display:none;">
+    <a id="fallback-link" href="#" target="_blank">Open original post ↗</a>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const network = (params.get('network') || '').toLowerCase();
+      const postUrl = params.get('url') || '';
+      const container = document.getElementById('embed-container');
+      const fallback = document.getElementById('fallback');
+      const fallbackLink = document.getElementById('fallback-link');
+
+      if (!postUrl) {
+        container.innerHTML = '<p style="color:#999;">No URL provided</p>';
+        return;
+      }
+
+      // Always set fallback link
+      fallbackLink.href = postUrl;
+
+      if (network === 'facebook') {
+        // Facebook Embedded Post using official SDK
+        container.innerHTML =
+          '<div id="fb-root"></div>' +
+          '<div class="fb-post" data-href="' + postUrl + '" data-width="500" data-show-text="true"></div>';
+
+        var script = document.createElement('script');
+        script.src = 'https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0';
+        script.async = true;
+        script.defer = true;
+        script.crossOrigin = 'anonymous';
+        document.body.appendChild(script);
+
+        // Show fallback after timeout if SDK fails
+        setTimeout(function() {
+          var fbPost = document.querySelector('.fb-post iframe, .fb-post > span');
+          if (!fbPost) {
+            fallback.style.display = 'block';
+          }
+        }, 5000);
+
+      } else if (network === 'reddit') {
+        // Reddit embed using official embed widget
+        container.innerHTML =
+          '<blockquote class="reddit-embed-bq" data-embed-height="500">' +
+          '<a href="' + postUrl + '">View on Reddit</a>' +
+          '</blockquote>';
+
+        var script = document.createElement('script');
+        script.src = 'https://embed.reddit.com/widgets.js';
+        script.async = true;
+        script.charset = 'UTF-8';
+        document.body.appendChild(script);
+
+        // Show fallback after timeout if widget fails
+        setTimeout(function() {
+          var redditEmbed = document.querySelector('blockquote.reddit-embed-bq iframe, reddit-embed');
+          if (!redditEmbed) {
+            fallback.style.display = 'block';
+          }
+        }, 5000);
+
+      } else {
+        // Unknown network — show link
+        fallback.style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>
