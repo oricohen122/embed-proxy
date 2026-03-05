@@ -76,24 +76,24 @@
       }
 
       // ── Reddit ─────────────────────────────────────────────────────
-      else if (network === 'reddit' && postUrl) {
+      // Use embed.reddit.com directly as iframe (self-contained, frame-ancestors: *)
+      else if (network === 'reddit' && postId) {
         container.innerHTML =
-          '<blockquote class="reddit-embed-bq" data-embed-height="500">' +
-          '<a href="' + postUrl + '">View on Reddit</a>' +
-          '</blockquote>';
-
-        var rdScript = document.createElement('script');
-        rdScript.src = 'https://embed.reddit.com/widgets.js';
-        rdScript.async = true;
-        rdScript.charset = 'UTF-8';
-        document.body.appendChild(rdScript);
-
-        // Show fallback if widget fails within 8s
-        setTimeout(function() {
-          if (!document.querySelector('iframe')) {
-            document.getElementById('fallback').style.display = 'block';
-          }
-        }, 8000);
+          '<iframe src="https://embed.reddit.com/comments/' + postId + '/?embed=true&theme=light&showTitle=true&showMedia=true" ' +
+          'width="100%" height="480" frameborder="0" scrolling="yes" ' +
+          'style="border:1px solid #ddd; border-radius:8px;"></iframe>';
+      }
+      else if (network === 'reddit' && postUrl) {
+        // Fallback: extract ID from URL and use embed.reddit.com
+        var match = postUrl.match(/comments\/([a-z0-9]+)/i);
+        if (match) {
+          container.innerHTML =
+            '<iframe src="https://embed.reddit.com/comments/' + match[1] + '/?embed=true&theme=light&showTitle=true&showMedia=true" ' +
+            'width="100%" height="480" frameborder="0" scrolling="yes" ' +
+            'style="border:1px solid #ddd; border-radius:8px;"></iframe>';
+        } else {
+          document.getElementById('fallback').style.display = 'block';
+        }
       }
 
       // ── Unknown / fallback ─────────────────────────────────────────
